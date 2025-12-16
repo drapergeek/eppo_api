@@ -38,3 +38,6 @@ Thumbs.db
 # Examples binaries
 /examples/*/main
 /examples/*/*/main
+
+# Worktrees
+.worktrees/
