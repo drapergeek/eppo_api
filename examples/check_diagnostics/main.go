@@ -29,8 +29,12 @@ func main() {
 		log.Fatalf("Failed to get experiment: %v", err)
 	}
 
+	expKey := "N/A"
+	if exp.ExperimentKey != nil {
+		expKey = *exp.ExperimentKey
+	}
 	fmt.Printf("Name: %s\n", exp.Name)
-	fmt.Printf("Key: %s\n\n", exp.Key)
+	fmt.Printf("Key: %s\n\n", expKey)
 
 	// Get diagnostics
 	diagnostics, err := client.Experiments.GetDiagnostics(context.Background(), experimentID)
@@ -41,9 +45,7 @@ func main() {
 	// Count by status
 	statusCounts := make(map[string]int)
 	for _, d := range diagnostics {
-		if d.Status != nil {
-			statusCounts[*d.Status]++
-		}
+		statusCounts[string(d.Status)]++
 	}
 
 	fmt.Println("Diagnostic Summary:")
@@ -53,9 +55,18 @@ func main() {
 
 	// Show failures and warnings
 	fmt.Println("\nIssues:")
+	hasIssues := false
 	for _, d := range diagnostics {
-		if d.Status != nil && (*d.Status == "FAIL" || *d.Status == "WARN") {
-			fmt.Printf("  [%s] %s: %s\n", *d.Status, d.Name, d.Message)
+		if d.Status == "FAIL" || d.Status == "WARN" {
+			hasIssues = true
+			errorMsg := "N/A"
+			if d.Error != nil {
+				errorMsg = *d.Error
+			}
+			fmt.Printf("  [%s] %s: %s\n", d.Status, d.Name, errorMsg)
 		}
+	}
+	if !hasIssues {
+		fmt.Println("  No issues found!")
 	}
 }

@@ -27,14 +27,18 @@ func main() {
 	}
 
 	fmt.Printf("Found %d feature flags:\n\n", len(flags))
-	for _, flag := range flags {
-		fmt.Printf("- %s (%s)\n", flag.Name, flag.Key)
+	for i, flag := range flags {
+		if i >= 10 {
+			fmt.Printf("\n... and %d more flags\n", len(flags)-10)
+			break
+		}
+		fmt.Printf("- %s (%s, id: %.0f)\n", flag.Name, flag.Key, flag.Id)
 
 		// Show environment status
 		if flag.Environments != nil {
 			for _, env := range *flag.Environments {
 				status := "disabled"
-				if env.Enabled != nil && *env.Enabled {
+				if env.Active {
 					status = "enabled"
 				}
 				fmt.Printf("  [%s]: %s\n", env.Name, status)

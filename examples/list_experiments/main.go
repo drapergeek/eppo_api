@@ -28,15 +28,15 @@ func main() {
 
 	fmt.Printf("Found %d experiments:\n\n", len(experiments))
 	for _, exp := range experiments {
-		fmt.Printf("- %s (%s)\n", exp.Name, exp.Key)
-		if exp.EntityName != nil {
-			fmt.Printf("  Entity: %s\n", *exp.EntityName)
+		expKey := "N/A"
+		if exp.ExperimentKey != nil {
+			expKey = *exp.ExperimentKey
 		}
-		fmt.Println()
+		fmt.Printf("- %s (key: %s, id: %.0f)\n", exp.Name, expKey, exp.Id)
 	}
 
 	// List with filters
-	fmt.Println("Listing experiments with tag 'production'...")
+	fmt.Println("\nListing experiments with tag 'production'...")
 	filtered, err := client.Experiments.List(context.Background(), &eppo.ListExperimentsOptions{
 		TagNames: []string{"production"},
 	})
