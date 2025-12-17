@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	defaultBaseURL = "https://eppo.cloud/api/v1"
+	defaultBaseURL = "https://eppo.cloud"
 	defaultTimeout = 30 * time.Second
 )
 
