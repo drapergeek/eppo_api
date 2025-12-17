@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/jasondraper/eppo_api/internal/generated"
 )
@@ -26,10 +28,10 @@ type GetExperimentOptions struct {
 }
 
 // Experiment represents an experiment (uses generated type)
-type Experiment = generated.Experiment
+type Experiment = generated.PublicApiExperiment
 
 // ExperimentDiagnostic represents a diagnostic check result
-type ExperimentDiagnostic = generated.ExperimentDiagnostic
+type ExperimentDiagnostic = generated.PublicApiDiagnostic
 
 // List returns experiments with optional filters
 func (s *ExperimentsService) List(ctx context.Context, opts *ListExperimentsOptions) ([]Experiment, error) {
@@ -37,12 +39,22 @@ func (s *ExperimentsService) List(ctx context.Context, opts *ListExperimentsOpti
 
 	if opts != nil {
 		params.ExperimentKey = opts.ExperimentKey
-		params.TagNames = &opts.TagNames
+		// Convert []string to comma-separated string
+		if len(opts.TagNames) > 0 {
+			tagNamesStr := strings.Join(opts.TagNames, ",")
+			params.TagNames = &tagNamesStr
+		}
 		params.Type = opts.Type
-		params.Limit = opts.Limit
-		params.Offset = opts.Offset
-		params.EntityName = opts.EntityName
-		params.IncludeDeleted = opts.IncludeDeleted
+		// Convert *int to *float32
+		if opts.Limit != nil {
+			limit := float32(*opts.Limit)
+			params.Limit = &limit
+		}
+		if opts.Offset != nil {
+			offset := float32(*opts.Offset)
+			params.Offset = &offset
+		}
+		params.IsDeleted = opts.IncludeDeleted
 	}
 
 	resp, err := s.client.generated.GetExperimentsWithResponse(ctx, params)
@@ -63,14 +75,20 @@ func (s *ExperimentsService) List(ctx context.Context, opts *ListExperimentsOpti
 
 // Get returns a single experiment by ID
 func (s *ExperimentsService) Get(ctx context.Context, id string, opts *GetExperimentOptions) (*Experiment, error) {
-	params := &generated.GetExperimentsIdParams{}
+	// Convert string ID to float32
+	idFloat, err := strconv.ParseFloat(id, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid experiment ID: %w", err)
+	}
+
+	params := &generated.GetExperimentParams{}
 
 	if opts != nil {
 		params.WithCalculatedMetrics = &opts.WithCalculatedMetrics
 		params.WithFullCupedData = &opts.WithFullCupedData
 	}
 
-	resp, err := s.client.generated.GetExperimentsIdWithResponse(ctx, id, params)
+	resp, err := s.client.generated.GetExperimentWithResponse(ctx, float32(idFloat), params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get experiment: %w", err)
 	}
@@ -84,7 +102,15 @@ func (s *ExperimentsService) Get(ctx context.Context, id string, opts *GetExperi
 
 // GetDiagnostics returns diagnostic check results for an experiment
 func (s *ExperimentsService) GetDiagnostics(ctx context.Context, id string) ([]ExperimentDiagnostic, error) {
-	resp, err := s.client.generated.GetExperimentsIdDiagnosticsWithResponse(ctx, id)
+	// Convert string ID to float32
+	idFloat, err := strconv.ParseFloat(id, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid experiment ID: %w", err)
+	}
+
+	params := &generated.GetExperimentDiagnosticsParams{}
+
+	resp, err := s.client.generated.GetExperimentDiagnosticsWithResponse(ctx, float32(idFloat), params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get diagnostics: %w", err)
 	}

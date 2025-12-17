@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/jasondraper/eppo_api/internal/generated"
 )
 
 // Environment represents an environment (uses generated type)
-type Environment = generated.Environment
+type Environment = generated.PublicApiEnvironment
 
 // List returns all environments
 func (s *EnvironmentsService) List(ctx context.Context) ([]Environment, error) {
@@ -31,7 +32,13 @@ func (s *EnvironmentsService) List(ctx context.Context) ([]Environment, error) {
 
 // Get returns a single environment by ID
 func (s *EnvironmentsService) Get(ctx context.Context, id string) (*Environment, error) {
-	resp, err := s.client.generated.GetEnvironmentsIdWithResponse(ctx, id)
+	// Convert string ID to float32
+	idFloat, err := strconv.ParseFloat(id, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid environment ID: %w", err)
+	}
+
+	resp, err := s.client.generated.GetEnvironmentWithResponse(ctx, float32(idFloat))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get environment: %w", err)
 	}
@@ -51,7 +58,7 @@ func (s *EnvironmentsService) GetProduction(ctx context.Context) (*Environment, 
 	}
 
 	for _, env := range envs {
-		if env.IsProduction != nil && *env.IsProduction {
+		if env.IsProduction {
 			return &env, nil
 		}
 	}

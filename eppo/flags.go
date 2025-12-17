@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/jasondraper/eppo_api/internal/generated"
 )
@@ -23,10 +25,10 @@ type GetFlagOptions struct {
 }
 
 // FeatureFlag represents a feature flag (uses generated type)
-type FeatureFlag = generated.FeatureFlag
+type FeatureFlag = generated.PublicApiFeatureFlag
 
 // FeatureFlagEnvironment represents environment-specific flag config
-type FeatureFlagEnvironment = generated.FeatureFlagEnvironment
+type FeatureFlagEnvironment = generated.PublicApiFeatureFlagEnvironment
 
 // List returns feature flags with optional filters
 func (s *FeatureFlagsService) List(ctx context.Context, opts *ListFlagsOptions) ([]FeatureFlag, error) {
@@ -34,8 +36,15 @@ func (s *FeatureFlagsService) List(ctx context.Context, opts *ListFlagsOptions) 
 
 	if opts != nil {
 		params.Query = opts.Query
-		params.TagNames = &opts.TagNames
-		params.OwnerIds = &opts.OwnerIds
+		// Convert []string to comma-separated string
+		if len(opts.TagNames) > 0 {
+			tagNamesStr := strings.Join(opts.TagNames, ",")
+			params.TagNames = &tagNamesStr
+		}
+		if len(opts.OwnerIds) > 0 {
+			ownerIdsStr := strings.Join(opts.OwnerIds, ",")
+			params.Owners = &ownerIdsStr
+		}
 		params.IncludeLayers = &opts.IncludeLayers
 		params.IncludeDetailedAllocations = &opts.IncludeDetailedAllocations
 	}
@@ -58,13 +67,19 @@ func (s *FeatureFlagsService) List(ctx context.Context, opts *ListFlagsOptions) 
 
 // Get returns a single feature flag by ID
 func (s *FeatureFlagsService) Get(ctx context.Context, id string, opts *GetFlagOptions) (*FeatureFlag, error) {
-	params := &generated.GetFeatureFlagsIdParams{}
+	// Convert string ID to float32
+	idFloat, err := strconv.ParseFloat(id, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid flag ID: %w", err)
+	}
+
+	params := &generated.GetFeatureFlagParams{}
 
 	if opts != nil {
 		params.IncludeDetailedAllocations = &opts.IncludeDetailedAllocations
 	}
 
-	resp, err := s.client.generated.GetFeatureFlagsIdWithResponse(ctx, id, params)
+	resp, err := s.client.generated.GetFeatureFlagWithResponse(ctx, float32(idFloat), params)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get feature flag: %w", err)
 	}
@@ -77,8 +92,18 @@ func (s *FeatureFlagsService) Get(ctx context.Context, id string, opts *GetFlagO
 }
 
 // GetEnvironment returns environment-specific configuration for a flag
-func (s *FeatureFlagsService) GetEnvironment(ctx context.Context, flagID, environmentID string) (*FeatureFlagEnvironment, error) {
-	resp, err := s.client.generated.GetFeatureFlagsIdEnvironmentsEnvironmentIdWithResponse(ctx, flagID, environmentID)
+func (s *FeatureFlagsService) GetEnvironment(ctx context.Context, flagID, environmentID string) (*generated.PublicApiFeatureFlagEnvironmentWithAllocation, error) {
+	// Convert string IDs to float32
+	flagIDFloat, err := strconv.ParseFloat(flagID, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid flag ID: %w", err)
+	}
+	envIDFloat, err := strconv.ParseFloat(environmentID, 32)
+	if err != nil {
+		return nil, fmt.Errorf("invalid environment ID: %w", err)
+	}
+
+	resp, err := s.client.generated.GetFeatureFlagEnvironmentWithResponse(ctx, float32(flagIDFloat), float32(envIDFloat))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get flag environment: %w", err)
 	}
@@ -92,11 +117,21 @@ func (s *FeatureFlagsService) GetEnvironment(ctx context.Context, flagID, enviro
 
 // UpdateStatus enables or disables a feature flag in a specific environment
 func (s *FeatureFlagsService) UpdateStatus(ctx context.Context, flagID, environmentID string, enabled bool) error {
-	body := generated.PutFeatureFlagsIdEnvironmentsEnvironmentIdUpdateStatusJSONRequestBody{
+	// Convert string IDs to float32
+	flagIDFloat, err := strconv.ParseFloat(flagID, 32)
+	if err != nil {
+		return fmt.Errorf("invalid flag ID: %w", err)
+	}
+	envIDFloat, err := strconv.ParseFloat(environmentID, 32)
+	if err != nil {
+		return fmt.Errorf("invalid environment ID: %w", err)
+	}
+
+	body := generated.UpdateEnvironmentStatusJSONRequestBody{
 		Enabled: enabled,
 	}
 
-	resp, err := s.client.generated.PutFeatureFlagsIdEnvironmentsEnvironmentIdUpdateStatusWithResponse(ctx, flagID, environmentID, body)
+	resp, err := s.client.generated.UpdateEnvironmentStatusWithResponse(ctx, float32(flagIDFloat), float32(envIDFloat), body)
 	if err != nil {
 		return fmt.Errorf("failed to update flag status: %w", err)
 	}
