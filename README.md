@@ -13,7 +13,13 @@ A type-safe Go client library for the [Eppo](https://www.geteppo.com/) REST API,
 ## Installation
 
 ```bash
-go get github.com/jasondraper/eppo_api
+go get github.com/drapergeek/eppo_api
+```
+
+### Importing in Your Code
+
+```go
+import "github.com/drapergeek/eppo_api/eppo"
 ```
 
 ## Quick Start
@@ -26,7 +32,7 @@ import (
     "fmt"
     "log"
 
-    "github.com/jasondraper/eppo_api/eppo"
+    "github.com/drapergeek/eppo_api/eppo"
 )
 
 func main() {
@@ -250,13 +256,13 @@ eppo_api/
 └── README.md                      # This file
 ```
 
-## Contributing
+## Extending
 
 This library is generated from the Eppo OpenAPI specification. To add new functionality:
 
 1. Ensure the endpoint exists in `eppo-api-swagger.json`
 2. Run `make generate` to regenerate the base client
-3. Add high-level wrapper methods in the appropriate service file
+3. Add high-level wrapper methods in the appropriate service file (`eppo/experiments.go`, `eppo/flags.go`, etc.)
 4. Add tests with mock HTTP responses
 5. Update examples if needed
 
@@ -267,5 +273,3 @@ MIT
 ## Support
 
 For Eppo API documentation, see: https://docs.geteppo.com/
-
-For issues with this library: https://github.com/jasondraper/eppo_api/issues

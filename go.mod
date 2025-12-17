@@ -1,4 +1,4 @@
-module github.com/jasondraper/eppo_api
+module github.com/drapergeek/eppo_api
 
 go 1.25.3
 
