@@ -40,7 +40,11 @@ func main() {
     }
 
     for _, exp := range experiments {
-        fmt.Printf("%s: %s\n", exp.Key, exp.Name)
+        expKey := "N/A"
+        if exp.ExperimentKey != nil {
+            expKey = *exp.ExperimentKey
+        }
+        fmt.Printf("%s: %s\n", expKey, exp.Name)
     }
 }
 ```
@@ -105,7 +109,7 @@ diagnostics, err := client.Experiments.GetDiagnostics(ctx, experimentID)
 // Count failures
 failCount := 0
 for _, d := range diagnostics {
-    if d.Status != nil && *d.Status == "FAIL" {
+    if d.Status == "FAIL" {
         failCount++
     }
 }
