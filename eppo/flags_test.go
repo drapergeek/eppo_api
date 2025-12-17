@@ -15,7 +15,7 @@ func TestFeatureFlagsService_List(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`[{"id": "flag-1", "key": "test-flag"}]`))
+		w.Write([]byte(`[{"id": 1, "key": "test-flag", "name": "Test Flag", "created_at": "2024-01-01T00:00:00Z", "updated_at": "2024-01-01T00:00:00Z"}]`))
 	}))
 	defer server.Close()
 
@@ -28,6 +28,14 @@ func TestFeatureFlagsService_List(t *testing.T) {
 
 	if len(flags) != 1 {
 		t.Errorf("Expected 1 flag, got %d", len(flags))
+	}
+
+	if flags[0].Id != 1 {
+		t.Errorf("Expected ID 1, got %.0f", flags[0].Id)
+	}
+
+	if flags[0].Key != "test-flag" {
+		t.Errorf("Expected key 'test-flag', got '%s'", flags[0].Key)
 	}
 }
 
@@ -42,7 +50,7 @@ func TestFeatureFlagsService_UpdateStatus(t *testing.T) {
 
 	client := NewClient("test-key", WithBaseURL(server.URL))
 
-	err := client.FeatureFlags.UpdateStatus(context.Background(), "flag-1", "env-1", true)
+	err := client.FeatureFlags.UpdateStatus(context.Background(), "1", "1", true)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}

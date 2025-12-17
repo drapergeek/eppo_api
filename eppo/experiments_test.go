@@ -16,14 +16,14 @@ func TestExperimentsService_List(t *testing.T) {
 		}
 
 		// Verify endpoint
-		if r.URL.Path != "/experiments" {
-			t.Errorf("Expected /experiments, got %s", r.URL.Path)
+		if r.URL.Path != "/api/v1/experiments" {
+			t.Errorf("Expected /api/v1/experiments, got %s", r.URL.Path)
 		}
 
 		// Return mock response
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`[{"id": "exp-1", "name": "Test Experiment"}]`))
+		w.Write([]byte(`[{"id": 1, "name": "Test Experiment", "experiment_key": "test-exp", "created_at": "2024-01-01T00:00:00Z", "updated_at": "2024-01-01T00:00:00Z"}]`))
 	}))
 	defer server.Close()
 
@@ -36,5 +36,13 @@ func TestExperimentsService_List(t *testing.T) {
 
 	if len(experiments) != 1 {
 		t.Errorf("Expected 1 experiment, got %d", len(experiments))
+	}
+
+	if experiments[0].Id != 1 {
+		t.Errorf("Expected ID 1, got %.0f", experiments[0].Id)
+	}
+
+	if experiments[0].Name != "Test Experiment" {
+		t.Errorf("Expected name 'Test Experiment', got '%s'", experiments[0].Name)
 	}
 }
